@@ -64,6 +64,11 @@ path = "rust/examples/phrase_replay.rs"
 test = true
 
 [[example]]
+name = "report-replay"
+path = "rust/examples/report_replay.rs"
+test = true
+
+[[example]]
 name = "choice-panel"
 path = "rust/examples/choice_panel.rs"
 test = true

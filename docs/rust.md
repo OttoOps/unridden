@@ -297,6 +297,16 @@ Pin exact bytes, including any trailing newline. Take the expected head digest a
 
 The maximum probability and its key always describe the winning category. An optional `display` indicates which active category cleared the research cost rule. Stored activations are sensitive. Avoid including them in logs or test fixtures.
 
+#### Validate a complete batch
+
+The [offline example](adr/0042-report-batch.md) takes one lowercase SHA-256 argument from a trusted manifest and reads LF-framed JSON from standard input on the capture machine. For this framing only, each digest covers the bytes before the LF. Converting an existing parameter file with a final newline requires pinning its line payload independently.
+
+1. Send the manifest with `format` set to `glimmer-report-batch-v1`, `head_sha256` and a nonempty array of `rows` in observation order. Each entry is a `ReportBinding`.
+2. Send the head once, then each bound observation, then EOF. Keep the input out of terminals and logs.
+3. Require a successful exit, one `glimmer-report-scores-v1` object, the original `manifest_sha256` and one entry in `scores` per row. On any error discard the result.
+
+Run `cargo +1.95.0 test --locked --example report-replay` for an entirely synthetic check. The fixture pins the same four-row stream as the Python exporter. No benchmark or server is involved.
+
 ### Compare a display rule on cached adapted choices
 
 Capture the compact readout with the engine and the live adapted handle that made the decision. Do this before invalidation. The engine checks the handle generation. Capture checks the model, runtime and exact token mapping against the engine profile. Pair the diagnostic with its actual request at collection time. Keep the readout private.
