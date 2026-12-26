@@ -257,6 +257,26 @@ printf '%s\n' '{"action":"inspect","layout":{"state":"Fix duplicate receipts aft
 
 Pass one JSON object of at most 64 KiB on standard input to the compiled example. Keep private records on their original machine. Inspect returns only a digest and option count. Replay returns two digests, the `stripped` decision and the `stripped_shape` alternative. The latter combines centered scores, a blank intercept, Unicode character count divided by 32 and whitespace-delimited word count divided by six. Both keep the original order and display a nonblank winner at probability 0.60 or above with margin at least 0.15. Neither uses the numbered prompt's scores. See the [synthetic parity tests](../rust/examples/phrase_replay/tests.rs).
 
+### Replay a learned Name decision
+
+The [Name model](adr/0041-name-reader-replay.md) requires the original numbered prompt. Keep the `c1` through `c8` mapping on the caller. A shorter list uses only its first keys. The last alternative is always `unclear`.
+
+```rust,ignore
+use sidepull::research::choice_replay::{NameBinding, NameHead};
+
+let head = NameHead::open(&head_bytes, &pinned_head_sha256)?;
+let expected: NameBinding = serde_json::from_slice(&manifest_row)?;
+let decision = head.replay(&record_bytes, &expected)?;
+```
+
+Pin the head and each record by their exact bytes. A trusted manifest row supplies `record_sha256`, `prompt_sha256` and `prompt_tokens`. A file is limited to 2 MiB. Keep both inputs on the capture machine.
+
+* The frozen `glimmer-phrase-reader-v1` head and each record must match on `model_sha256`, `runtime_bundle_sha256` and `capture_sha256`. The head also pins `fit_sha256`, `arrays_sha256`, `cut`, `offset` and `params`.
+* For N active phrases, supply N pairs of Unicode scalar and word counts in `lengths`, N+1 ordered `label_token_ids` starting at 45, and N+1 `logits`. Supply N+2 strictly increasing zero-based `positions` for the option boundaries, including unclear, and the last prompt token.
+* The record has N active option rows in `states` and the final state in `last`, each with 6,656 coordinates. Omit the unclear state. All must come from the same `prompt_sha256` and `prompt_tokens` with zero `generated_tokens` and `reused_tokens`.
+
+Resolve `display` against the original phrase list. Keep a missing display empty. The `active` field always names the leading phrase. `rank_probabilities` are conditional on choosing an active phrase, while `correct`, `swap` and `unclear` estimate the three outcomes of displaying it. `priority` is used only for ordering and the fixed display rule.
+
 ### Replay a four-category issue report
 
 Use the offline [Report reader](adr/0040-report-reader-replay.md) when you already have a verified Glimmer prefill and a local reader head. Keep both artifacts on their original machine. This path does no inference, fitting, text rendering or network access.

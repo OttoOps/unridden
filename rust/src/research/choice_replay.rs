@@ -2,6 +2,8 @@ mod excerpt;
 pub use excerpt::{FrozenExcerpt, RankedExcerpt};
 mod layout;
 pub use layout::{ChoiceLayout, FrozenPrompt, PreparedChoice, VerifiedChoice};
+mod name;
+pub use name::{NameBinding, NameHead, NameScore};
 mod panel;
 mod phrases;
 pub use phrases::{PhraseBinding, PhraseLayout, PhrasePrompt, PhraseReadout, PhraseScore};
