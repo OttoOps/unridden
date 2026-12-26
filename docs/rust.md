@@ -257,6 +257,26 @@ printf '%s\n' '{"action":"inspect","layout":{"state":"Fix duplicate receipts aft
 
 Pass one JSON object of at most 64 KiB on standard input to the compiled example. Keep private records on their original machine. Inspect returns only a digest and option count. Replay returns two digests, the `stripped` decision and the `stripped_shape` alternative. The latter combines centered scores, a blank intercept, Unicode character count divided by 32 and whitespace-delimited word count divided by six. Both keep the original order and display a nonblank winner at probability 0.60 or above with margin at least 0.15. Neither uses the numbered prompt's scores. See the [synthetic parity tests](../rust/examples/phrase_replay/tests.rs).
 
+### Replay a four-category issue report
+
+Use the offline [Report reader](adr/0040-report-reader-replay.md) when you already have a verified Glimmer prefill and a local reader head. Keep both artifacts on their original machine. This path does no inference, fitting, text rendering or network access.
+
+```rust,ignore
+use sidepull::research::choice_replay::{ReportBinding, ReportHead};
+
+let head = ReportHead::open(&head_bytes, &pinned_head_sha256)?;
+let expected: ReportBinding = serde_json::from_slice(&manifest_row)?;
+let prediction = head.replay(&record_bytes, &expected)?;
+```
+
+Pin exact bytes, including any trailing newline. Take the expected head digest and the independent record manifest from trusted storage. A manifest row has `record_sha256`, `prompt_sha256` and `prompt_tokens`. Validate it independently of the input record.
+
+* Both JSON documents have a `source` object with `model_sha256`, `runtime_bundle_sha256`, `capture_sha256`, `rubric_sha256`, `label_token_ids` and `keys`. This layout uses token IDs 45 through 48 in the order broken, experience, upkeep, unclear.
+* The head is at most 1 MiB and also contains `format` set to `glimmer-report-reader-v1`, `fit_sha256`, 6,656 values in `center`, a 6,657 by four matrix in `coefficients` with intercept first, and scalar `gamma`.
+* Each record is at most 256 KiB and also contains `prompt_sha256`, `prompt_tokens`, zero `generated_tokens`, zero `reused_tokens`, four raw `logits` and the final post-normalization state in `last`. Use the same prefill for both arrays.
+
+The maximum probability and its key always describe the winning category. An optional `display` indicates which active category cleared the research cost rule. Stored activations are sensitive. Avoid including them in logs or test fixtures.
+
 ### Compare a display rule on cached adapted choices
 
 Capture the compact readout with the engine and the live adapted handle that made the decision. Do this before invalidation. The engine checks the handle generation. Capture checks the model, runtime and exact token mapping against the engine profile. Pair the diagnostic with its actual request at collection time. Keep the readout private.

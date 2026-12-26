@@ -6,9 +6,11 @@ mod panel;
 mod phrases;
 pub use phrases::{PhraseBinding, PhraseLayout, PhrasePrompt, PhraseReadout, PhraseScore};
 mod rate;
+mod report;
 pub use panel::{
     ChoiceBounds, ChoiceDelta, ChoiceEffect, ChoiceOutcome, ChoicePanel, ChoiceRanks, ChoiceRun,
 };
+pub use report::{ReportBinding, ReportHead, ReportScore};
 
 pub use rate::ChoiceRateFit;
 
